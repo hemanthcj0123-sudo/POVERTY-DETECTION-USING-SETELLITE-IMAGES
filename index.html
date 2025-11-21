@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload for Poverty Prediction</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+        }
+        h1 {
+            color: #333;
+        }
+        #uploadForm {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        #uploadForm input[type="file"] {
+            display: none;
+        }
+        #uploadForm label {
+            background: #007bff;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+        #uploadForm label:hover {
+            background: #0056b3;
+        }
+        #uploadForm input[type="submit"] {
+            background: #28a745;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #uploadForm input[type="submit"]:hover {
+            background: #218838;
+        }
+        #result {
+            margin-top: 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        #result img { 
+            max-width: 100%; 
+            height: auto; 
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        #result h2 {
+            color: #333;
+        }
+        #result p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Poverty Prediction Using Satellite Image</h1>
+    <form id="uploadForm">
+        <label for="fileInput">Choose an Image</label>
+        <input type="file" id="fileInput" accept="image/*" required>
+        <input type="submit" value="Upload and Predict">
+    </form>
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            var fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) {
+                alert('Please select an image file.');
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = `
+                    <h2>Prediction Result</h2>
+                    <p>Predicted Poverty Level: ${data.category} (${data.predicted_percentage.toFixed(2)}%)</p>
+                    <img src="${data.image_url}" alt="Uploaded Image">
+                `;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the image.');
+            });
+        });
+    </script>
+</body>
+</html>
